@@ -11,6 +11,8 @@ https://docs.ros.org/en/jazzy/Installation/Alternatives/Ubuntu-Development-Setup
 
 ## 🐛Debugging
 
+### ROS APT Sources
+
 Adding the ROS APT sources doesn't work because `$UBUNTU_CODENAME` does not exist on Debian Bookworm/Raspbian.
 
 For now just making `bookworm` explicit:
@@ -18,4 +20,21 @@ For now just making `bookworm` explicit:
 ```
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http
 ://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo bookworm) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+```
+
+### Locale 
+
+Only generating en_GB:
+
+```
+dan@computer:~ $ sudo locale-gen en_US en_US.UTF-8
+Generating locales (this might take a while)...
+  en_GB.UTF-8... done
+```
+
+So I'm going with 
+
+```
+sudo update-locale LC_ALL=en_GB.UTF-8 LANG=en_GB.UTF-8
+export LANG=en_GB.UTF-8
 ```
