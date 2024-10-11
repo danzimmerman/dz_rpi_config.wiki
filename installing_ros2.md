@@ -42,3 +42,15 @@ export LANG=en_GB.UTF-8
 Says in the instructions:
 
 > We test with the following settings. However, it should be fine if you’re using a different UTF-8 supported locale.
+
+### Missing Tools
+
+For whatever reason, I was missing:
+
+```
+sudo apt update
+sudo apt install python3-rosdep \
+python3-vcstool \
+ros-dev-tools \
+-y
+```
