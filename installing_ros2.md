@@ -45,7 +45,7 @@ Says in the instructions:
 
 ### Missing Tools
 
-For whatever reason, I was missing:
+For whatever reason, maybe the locale settings I was missing:
 
 ```
 sudo apt update
@@ -54,3 +54,5 @@ python3-vcstool \
 ros-dev-tools \
 -y
 ```
+
+💡 I went back and ran [this step](https://docs.ros.org/en/jazzy/Installation/Alternatives/Ubuntu-Development-Setup.html#install-development-tools) just in case.
