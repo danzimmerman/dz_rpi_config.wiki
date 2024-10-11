@@ -35,6 +35,7 @@ Generating locales (this might take a while)...
 So I'm going with 
 
 ```
+sudo locale-gen en_GB en_GB.UTF-8
 sudo update-locale LC_ALL=en_GB.UTF-8 LANG=en_GB.UTF-8
 export LANG=en_GB.UTF-8
 ```
