@@ -38,3 +38,7 @@ So I'm going with
 sudo update-locale LC_ALL=en_GB.UTF-8 LANG=en_GB.UTF-8
 export LANG=en_GB.UTF-8
 ```
+
+Says in the instructions:
+
+> We test with the following settings. However, it should be fine if you’re using a different UTF-8 supported locale.
