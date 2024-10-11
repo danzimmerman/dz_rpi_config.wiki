@@ -8,3 +8,14 @@ cd ~/.local/opt/ros/jazzy_ws
 Then follow source instructions in that workspace:
 
 https://docs.ros.org/en/jazzy/Installation/Alternatives/Ubuntu-Development-Setup.html#
+
+## 🐛Debugging
+
+Adding the ROS APT sources doesn't work because `$UBUNTU_CODENAME` does not exist on Debian Bookworm/Raspbian.
+
+For now just making `bookworm` explicit:
+
+```
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http
+://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo bookworm) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+```
