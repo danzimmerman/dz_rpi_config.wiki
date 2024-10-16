@@ -33,6 +33,10 @@ sudo apt install crossbuild-essential-arm64
 
 https://www.raspberrypi.com/documentation/computers/linux_kernel.html#patch-the-kernel
 
+See also:
+
+https://github.com/UniversalRobots/Universal_Robots_Client_Library/blob/master/doc/real_time.rst
+
 Check the kernel version:
 
 ```
@@ -43,5 +47,18 @@ PATCHLEVEL = 6
 SUBLEVEL = 56
 ```
 
-We actually want 6.6.53 at `4ad9fa5c30edc19acf05b2960dd686c29cbe75a2`
+We actually want 6.6.53 after `4ad9fa5c30edc19acf05b2960dd686c29cbe75a2`
 
+Let's get a 500-deep history:
+
+```
+git clone --depth=500 https://github.com/raspberrypi/linux
+```
+
+We can follow the Makefile
+
+```
+git log --follow Makefile
+```
+
+This isn't working that well.
