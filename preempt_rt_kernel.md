@@ -1,6 +1,6 @@
 # Building The `PREEMPT_RT` Realtime Kernel
 
-## Bookworm - Raspberry Pi OS
+## Attempt 1: Bookworm - Raspberry Pi OS Official Instructions
 
 Following cross-compile instructions here: 
 
@@ -61,8 +61,10 @@ cat patch-6.6.53-rt44.patch | patch -p1
 
 This seemed fine, see [below](#patch-output-details).
 
+⚠️ However, there's no "Fully Preemptible Kernel Option
 
-## Patch Output Details
+
+### Patch Output Details
 <details>
 <summary>Patch output</summary>
 
@@ -326,3 +328,9 @@ patching file net/core/skbuff.c
 ```
 
 </details>
+
+## Attempt 2
+
+https://github.com/by/RT-Kernel
+
+
