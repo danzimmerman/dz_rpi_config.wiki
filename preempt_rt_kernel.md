@@ -363,3 +363,9 @@ Then finally:
 ```
 make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j `getconf _NPROCESSORS_ONLN` deb-pkg
 ```
+
+Needed also, based on build error:
+
+```
+sudo apt install debhelper-compat cpio libelf-dev
+```
