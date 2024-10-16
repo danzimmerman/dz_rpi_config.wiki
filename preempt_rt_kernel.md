@@ -333,4 +333,33 @@ patching file net/core/skbuff.c
 
 https://github.com/by/RT-Kernel
 
+In the resulting `linux` folder run
 
+```
+make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- bcm2712_defconfig
+```
+Then
+
+```
+make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- menuconfig
+```
+
+`General->Preemption Model->Fully Preemptible`
+
+`CPU Frequency Scaling -> Default CPUFreq governor (performance)`
+
+
+Then exit out.
+
+From UR Client Library
+
+```
+scripts/config --disable SYSTEM_TRUSTED_KEYS
+scripts/config --disable SYSTEM_REVOCATION_KEYS
+```
+
+Then finally:
+
+```
+make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- -j `getconf _NPROCESSORS_ONLN` deb-pkg
+```
