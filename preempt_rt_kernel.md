@@ -43,4 +43,5 @@ PATCHLEVEL = 6
 SUBLEVEL = 56
 ```
 
+We actually want 6.6.53 at `4ad9fa5c30edc19acf05b2960dd686c29cbe75a2`
 
