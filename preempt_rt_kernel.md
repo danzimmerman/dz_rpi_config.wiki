@@ -275,3 +275,7 @@ Needed also, based on build error:
 ```
 sudo apt install debhelper-compat cpio libelf-dev
 ```
+
+⚠️ The kernel builds fine and the `.deb` files are created. However, the installation step fails. See [here](https://github.com/danzimmerman/dz_rpi_config/issues/13#issuecomment-2416926600). 
+
+This is promising future work but I'm skipping it for now.
