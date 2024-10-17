@@ -1,6 +1,159 @@
 # Building The `PREEMPT_RT` Realtime Kernel
 
-## Attempt 1: Bookworm - Raspberry Pi OS Official Instructions
+I tried two methods for cross-compiling, but don't quite have it right yet. I've preserved the attempts here for future reference.
+
+However, native build only took about 45 minutes on a Raspberry Pi 5 with active cooler, so I'm going to set aside cross-compiling.
+
+See:
+
+- Cross compilation https://github.com/danzimmerman/dz_rpi_config/issues/13
+- Native compilation https://github.com/danzimmerman/dz_rpi_config/issues/14
+
+## Successful Native Build
+
+Followed the instructions exactly at https://github.com/by/RT-Kernel
+
+Transcribing here for future reference. 
+
+#### 1. Install deps
+
+```
+sudo apt install git bc bison flex libssl-dev make
+sudo apt install libncurses5-dev
+sudo apt install raspberrypi-kernel-headers
+```
+
+#### 2. Clone kernel 6.12.y sources
+
+```
+cd ~
+git clone --depth 1 --branch rpi-6.12.y https://github.com/raspberrypi/linux
+```
+
+#### 3. Configure the kernel build
+
+Enter the resulting `linux` folder and make the basic config:
+
+```
+cd ~/linux
+make bcm2712_defconfig
+```
+
+Then enter the menu-driven config
+
+```
+make menuconfig
+```
+
+and select what we need. For a first test, I just set the kernel to fully preemptible and set the frequency governor to performance.
+
+➡️ **TO-DO:** update with [these settings](https://github.com/by/RT-Kernel?tab=readme-ov-file#select-general-setuppreemption-modelfully-preemptible-kernel-real-time). Transcribed below:
+
+```
+## I've made the following changes specifically for my NTP server to also enable kernel PPS:
+-CPU_FREQ_DEFAULT_GOV_POWERSAVE y
+-CPU_FREQ_GOV_CONSERVATIVE y
+-CPU_FREQ_GOV_ONDEMAND y
+-CPU_FREQ_GOV_PERFORMANCE y
+-CPU_FREQ_GOV_SCHEDUTIL y
+-CPU_FREQ_GOV_USERSPACE y
+-LEDS_TRIGGER_CPU y
+-NO_HZ y
+-PREEMPT y
+ LOCALVERSION "-v8-16k" -> "-v8-16k-NTP"
+ PPS_CLIENT_GPIO m -> y
++CPU_FREQ_DEFAULT_GOV_PERFORMANCE y
++CPU_IDLE_GOV_MENU y
++EFI_DISABLE_RUNTIME n
++HZ_1000 y
++NTP_PPS y
++PREEMPT_RT y
++RTC_INTF_DEV_UIE_EMUL y
+```
+
+💡PPS support is probably something I want too. Also setting `HZ_1000` is useful for robot controls.
+
+#### 4. Build the kernel
+
+```
+make prepare
+make CFLAGS='-O3 -march=native' -j6 Image.gz modules dtbs # recommendation is 1.5 times the number of cores (=4), which equals 6
+sudo make -j6 modules_install # recommendation is 1.5 times the number of cores (=4), which equals 6
+```
+
+⏱️This only took about 45 minutes natively.
+
+#### 5. Create directories for the new kernel
+
+```
+sudo mkdir /boot/firmware/NTP
+sudo mkdir /boot/firmware/NTP/overlays-NTP
+```
+
+➡️ **TO-DO:** Change the naming in these instructions to reflect better what I'm doing
+
+#### 6. Modify overlays to point to the new kernel
+
+Add to `/boot/firmware/config.txt`:
+
+```
+os_prefix=NTP/
+overlay_prefix=overlays-NTP/
+kernel=/kernel_2712-NTP.img
+```
+
+#### 7. Copy the built files into the right locations
+
+```
+sudo cp arch/arm64/boot/dts/broadcom/*.dtb /boot/firmware/NTP/; sudo cp arch/arm64/boot/dts/overlays/*.dtb* /boot/firmware/NTP/overlays-NTP/; sudo cp arch/arm64/boot/dts/overlays/README /boot/firmware/NTP/overlays-NTP/; sudo cp arch/arm64/boot/Image.gz /boot/firmware/kernel_2712-NTP.img
+```
+
+#### 8. Reboot and update firmware
+
+```
+sudo reboot now
+```
+
+After rebooting: 
+
+```
+sudo SKIP_KERNEL=1 PRUNE_MODULES=1 rpi-update rpi-6.12.y
+```
+
+#### 9. Configure RT user settings and test the installation
+
+There are some config settings [here](https://github.com/UniversalRobots/Universal_Robots_Client_Library/blob/master/doc/real_time.rst#setup-user-privileges-to-use-real-time-scheduling) that may be needed to actually use the RT kernel for ROS 2, etc.
+
+➡️ **TO-DO:** Research whether bringing `PREEMPT_RT` into the mainline kernel makes some of the user permissions config unnecessary. I doubt it.
+
+Check the kernel version:
+
+```
+dan@computer:~ $ uname -a
+Linux computer 6.12.0-rc3-v8-16k+ #1 SMP PREEMPT_RT Thu Oct 17 09:06:53 EDT 2024 aarch64 GNU/Linux
+```
+
+Add a `realtime` group and add your user to it:
+
+```
+sudo groupadd realtime
+sudo usermod -aG realtime $(whoami)
+```
+
+Edit `/etc/security/limits.conf` to include:
+
+```
+# For RT kernel and ROS 2
+@realtime soft rtprio 99
+@realtime soft priority 99
+@realtime soft memlock 102400
+@realtime hard rtprio 99
+@realtime hard priority 99
+@realtime hard memlock 102400
+```
+
+
+## Appendix - Attempt 1: Bookworm - Raspberry Pi OS Official Instructions
 
 Following cross-compile instructions here: 
 
@@ -63,273 +216,7 @@ This seemed fine, see [below](#patch-output-details).
 
 ⚠️ However, there's no "Fully Preemptible Kernel Option
 
-
-### Patch Output Details
-<details>
-<summary>Patch output</summary>
-
-```
-patching file arch/arm/Kconfig
-patching file arch/arm/mm/fault.c
-patching file arch/arm/vfp/vfpmodule.c
-Hunk #2 succeeded at 271 (offset 3 lines).
-Hunk #3 succeeded at 279 (offset 3 lines).
-Hunk #4 succeeded at 307 (offset 3 lines).
-Hunk #5 succeeded at 353 (offset 3 lines).
-Hunk #6 succeeded at 400 (offset 3 lines).
-Hunk #7 succeeded at 425 (offset 3 lines).
-Hunk #8 succeeded at 444 (offset 3 lines).
-Hunk #9 succeeded at 552 (offset 6 lines).
-Hunk #10 succeeded at 566 (offset 7 lines).
-Hunk #11 succeeded at 726 (offset 12 lines).
-Hunk #12 succeeded at 791 (offset 12 lines).
-Hunk #13 succeeded at 806 (offset 12 lines).
-Hunk #14 succeeded at 863 (offset 12 lines).
-Hunk #15 succeeded at 895 (offset 13 lines).
-patching file arch/arm64/Kconfig
-patching file arch/powerpc/Kconfig
-patching file arch/powerpc/include/asm/stackprotector.h
-patching file arch/powerpc/kernel/traps.c
-patching file arch/powerpc/kvm/Kconfig
-patching file arch/powerpc/platforms/pseries/Kconfig
-patching file arch/powerpc/platforms/pseries/iommu.c
-patching file arch/riscv/Kconfig
-patching file arch/riscv/include/asm/cpufeature.h
-patching file arch/riscv/include/asm/thread_info.h
-Hunk #1 succeeded at 87 (offset 5 lines).
-Hunk #2 succeeded at 102 (offset 5 lines).
-patching file arch/riscv/kernel/cpufeature.c
-patching file arch/riscv/kernel/smpboot.c
-patching file arch/x86/Kconfig
-patching file arch/x86/include/asm/thread_info.h
-patching file drivers/acpi/processor_idle.c
-patching file drivers/block/zram/zram_drv.c
-patching file drivers/block/zram/zram_drv.h
-patching file drivers/gpu/drm/amd/display/amdgpu_dm/dc_fpu.c
-patching file drivers/gpu/drm/amd/display/dc/dcn20/dcn20_resource.c
-patching file drivers/gpu/drm/amd/display/dc/dcn21/dcn21_resource.c
-patching file drivers/gpu/drm/amd/display/dc/dml/dcn20/dcn20_fpu.c
-patching file drivers/gpu/drm/amd/display/dc/dml/dcn20/dcn20_fpu.h
-patching file drivers/gpu/drm/i915/Kconfig
-patching file drivers/gpu/drm/i915/display/intel_crtc.c
-patching file drivers/gpu/drm/i915/display/intel_vblank.c
-patching file drivers/gpu/drm/i915/gt/intel_breadcrumbs.c
-patching file drivers/gpu/drm/i915/gt/intel_execlists_submission.c
-patching file drivers/gpu/drm/i915/gt/intel_reset.c
-patching file drivers/gpu/drm/i915/gt/uc/intel_guc.h
-patching file drivers/gpu/drm/i915/i915_request.c
-patching file drivers/gpu/drm/i915/i915_trace.h
-patching file drivers/gpu/drm/i915/i915_utils.h
-patching file drivers/tty/serial/21285.c
-patching file drivers/tty/serial/8250/8250_aspeed_vuart.c
-patching file drivers/tty/serial/8250/8250_bcm7271.c
-patching file drivers/tty/serial/8250/8250_core.c
-Hunk #1 succeeded at 271 (offset 12 lines).
-Hunk #2 succeeded at 304 (offset 12 lines).
-Hunk #3 succeeded at 607 (offset 15 lines).
-Hunk #4 succeeded at 615 (offset 15 lines).
-Hunk #5 succeeded at 745 (offset 15 lines).
-Hunk #6 succeeded at 1047 (offset 15 lines).
-Hunk #7 succeeded at 1249 (offset 15 lines).
-patching file drivers/tty/serial/8250/8250_dma.c
-patching file drivers/tty/serial/8250/8250_dw.c
-patching file drivers/tty/serial/8250/8250_exar.c
-patching file drivers/tty/serial/8250/8250_fsl.c
-patching file drivers/tty/serial/8250/8250_mtk.c
-patching file drivers/tty/serial/8250/8250_omap.c
-patching file drivers/tty/serial/8250/8250_pci1xxxx.c
-patching file drivers/tty/serial/8250/8250_port.c
-Hunk #16 succeeded at 1644 (offset 3 lines).
-Hunk #17 succeeded at 1938 (offset 9 lines).
-Hunk #18 succeeded at 2008 (offset 9 lines).
-Hunk #19 succeeded at 2025 (offset 9 lines).
-Hunk #20 succeeded at 2090 (offset 9 lines).
-Hunk #21 succeeded at 2231 (offset 9 lines).
-Hunk #22 succeeded at 2241 (offset 9 lines).
-Hunk #23 succeeded at 2250 (offset 9 lines).
-Hunk #24 succeeded at 2367 (offset 9 lines).
-Hunk #25 succeeded at 2379 (offset 9 lines).
-Hunk #26 succeeded at 2402 (offset 9 lines).
-Hunk #27 succeeded at 2448 (offset 9 lines).
-Hunk #28 succeeded at 2519 (offset 9 lines).
-Hunk #29 succeeded at 2538 (offset 9 lines).
-Hunk #30 succeeded at 2774 (offset 9 lines).
-Hunk #31 succeeded at 2818 (offset 9 lines).
-Hunk #32 succeeded at 2921 (offset 9 lines).
-Hunk #33 succeeded at 2944 (offset 9 lines).
-Hunk #34 succeeded at 3348 (offset 9 lines).
-Hunk #35 succeeded at 3381 (offset 9 lines).
-Hunk #36 succeeded at 3432 (offset 9 lines).
-Hunk #37 succeeded at 3504 (offset 9 lines).
-Hunk #38 succeeded at 3653 (offset 9 lines).
-Hunk #39 succeeded at 3663 (offset 9 lines).
-patching file drivers/tty/serial/altera_jtaguart.c
-patching file drivers/tty/serial/altera_uart.c
-patching file drivers/tty/serial/amba-pl010.c
-patching file drivers/tty/serial/amba-pl011.c
-Hunk #1 succeeded at 361 (offset 14 lines).
-Hunk #2 succeeded at 564 (offset 20 lines).
-Hunk #3 succeeded at 585 (offset 20 lines).
-Hunk #4 succeeded at 596 (offset 20 lines).
-Hunk #5 succeeded at 1024 (offset 20 lines).
-Hunk #6 succeeded at 1040 (offset 20 lines).
-Hunk #7 succeeded at 1106 (offset 20 lines).
-Hunk #8 succeeded at 1206 (offset 20 lines).
-Hunk #9 succeeded at 1420 (offset 20 lines).
-Hunk #10 succeeded at 1440 (offset 20 lines).
-Hunk #11 succeeded at 1465 (offset 20 lines).
-Hunk #12 succeeded at 1576 (offset 25 lines).
-Hunk #13 succeeded at 1606 (offset 25 lines).
-Hunk #14 succeeded at 1678 (offset 25 lines).
-Hunk #15 succeeded at 1824 (offset 25 lines).
-Hunk #16 succeeded at 1846 (offset 25 lines).
-Hunk #17 succeeded at 1854 (offset 25 lines).
-Hunk #18 succeeded at 1862 (offset 25 lines).
-Hunk #19 succeeded at 1882 (offset 25 lines).
-Hunk #20 succeeded at 1893 (offset 25 lines).
-Hunk #21 succeeded at 1954 (offset 25 lines).
-Hunk #22 succeeded at 1971 (offset 25 lines).
-Hunk #23 succeeded at 2123 (offset 25 lines).
-Hunk #24 succeeded at 2197 (offset 25 lines).
-Hunk #25 succeeded at 2215 (offset 25 lines).
-Hunk #26 succeeded at 2353 (offset 25 lines).
-Hunk #27 succeeded at 2382 (offset 25 lines).
-patching file drivers/tty/serial/apbuart.c
-patching file drivers/tty/serial/ar933x_uart.c
-patching file drivers/tty/serial/arc_uart.c
-patching file drivers/tty/serial/atmel_serial.c
-patching file drivers/tty/serial/bcm63xx_uart.c
-patching file drivers/tty/serial/cpm_uart.c
-patching file drivers/tty/serial/digicolor-usart.c
-patching file drivers/tty/serial/dz.c
-patching file drivers/tty/serial/fsl_linflexuart.c
-patching file drivers/tty/serial/fsl_lpuart.c
-patching file drivers/tty/serial/icom.c
-patching file drivers/tty/serial/imx.c
-patching file drivers/tty/serial/ip22zilog.c
-patching file drivers/tty/serial/jsm/jsm_neo.c
-patching file drivers/tty/serial/jsm/jsm_tty.c
-patching file drivers/tty/serial/liteuart.c
-patching file drivers/tty/serial/lpc32xx_hs.c
-patching file drivers/tty/serial/ma35d1_serial.c
-patching file drivers/tty/serial/mcf.c
-patching file drivers/tty/serial/men_z135_uart.c
-patching file drivers/tty/serial/meson_uart.c
-patching file drivers/tty/serial/milbeaut_usio.c
-patching file drivers/tty/serial/mpc52xx_uart.c
-patching file drivers/tty/serial/mps2-uart.c
-patching file drivers/tty/serial/msm_serial.c
-patching file drivers/tty/serial/mvebu-uart.c
-patching file drivers/tty/serial/omap-serial.c
-patching file drivers/tty/serial/owl-uart.c
-patching file drivers/tty/serial/pch_uart.c
-patching file drivers/tty/serial/pic32_uart.c
-patching file drivers/tty/serial/pmac_zilog.c
-patching file drivers/tty/serial/pxa.c
-patching file drivers/tty/serial/qcom_geni_serial.c
-Hunk #1 succeeded at 473 (offset -9 lines).
-Hunk #2 succeeded at 511 (offset -9 lines).
-Hunk #3 succeeded at 963 (offset -9 lines).
-patching file drivers/tty/serial/rda-uart.c
-patching file drivers/tty/serial/rp2.c
-patching file drivers/tty/serial/sa1100.c
-patching file drivers/tty/serial/samsung_tty.c
-patching file drivers/tty/serial/sb1250-duart.c
-patching file drivers/tty/serial/sc16is7xx.c
-Hunk #1 succeeded at 819 (offset 2 lines).
-Hunk #2 succeeded at 828 (offset 2 lines).
-patching file drivers/tty/serial/serial-tegra.c
-patching file drivers/tty/serial/serial_core.c
-patching file drivers/tty/serial/serial_mctrl_gpio.c
-patching file drivers/tty/serial/serial_port.c
-patching file drivers/tty/serial/serial_txx9.c
-patching file drivers/tty/serial/sh-sci.c
-patching file drivers/tty/serial/sifive.c
-patching file drivers/tty/serial/sprd_serial.c
-patching file drivers/tty/serial/st-asc.c
-patching file drivers/tty/serial/stm32-usart.c
-patching file drivers/tty/serial/sunhv.c
-patching file drivers/tty/serial/sunplus-uart.c
-patching file drivers/tty/serial/sunsab.c
-patching file drivers/tty/serial/sunsu.c
-patching file drivers/tty/serial/sunzilog.c
-patching file drivers/tty/serial/timbuart.c
-patching file drivers/tty/serial/uartlite.c
-patching file drivers/tty/serial/ucc_uart.c
-patching file drivers/tty/serial/vt8500_serial.c
-patching file drivers/tty/serial/xilinx_uartps.c
-patching file drivers/tty/tty_io.c
-patching file fs/proc/consoles.c
-patching file include/linux/bottom_half.h
-patching file include/linux/console.h
-patching file include/linux/entry-common.h
-patching file include/linux/entry-kvm.h
-patching file include/linux/interrupt.h
-patching file include/linux/netdevice.h
-patching file include/linux/printk.h
-patching file include/linux/sched.h
-patching file include/linux/sched/idle.h
-patching file include/linux/sched/rt.h
-patching file include/linux/serial_8250.h
-patching file include/linux/serial_core.h
-patching file include/linux/thread_info.h
-patching file include/linux/trace_events.h
-patching file kernel/Kconfig.preempt
-patching file kernel/entry/common.c
-patching file kernel/entry/kvm.c
-patching file kernel/futex/pi.c
-patching file kernel/futex/requeue.c
-patching file kernel/ksysfs.c
-patching file kernel/locking/lockdep.c
-patching file kernel/locking/rtmutex.c
-patching file kernel/locking/rwbase_rt.c
-patching file kernel/locking/rwsem.c
-patching file kernel/locking/spinlock_rt.c
-patching file kernel/locking/ww_rt_mutex.c
-patching file kernel/panic.c
-patching file kernel/printk/Makefile
-patching file kernel/printk/internal.h
-patching file kernel/printk/nbcon.c
-patching file kernel/printk/printk.c
-patching file kernel/printk/printk_ringbuffer.c
-patching file kernel/printk/printk_ringbuffer.h
-patching file kernel/printk/printk_safe.c
-patching file kernel/rcu/rcutorture.c
-patching file kernel/rcu/tree_stall.h
-patching file kernel/sched/core.c
-patching file kernel/sched/debug.c
-patching file kernel/sched/fair.c
-Hunk #6 succeeded at 5495 (offset 76 lines).
-Hunk #7 succeeded at 5509 (offset 76 lines).
-Hunk #8 succeeded at 5655 (offset 76 lines).
-Hunk #9 succeeded at 5915 (offset 76 lines).
-Hunk #10 succeeded at 6620 (offset 76 lines).
-Hunk #11 succeeded at 8298 with fuzz 1 (offset 76 lines).
-Hunk #12 succeeded at 8336 (offset 72 lines).
-Hunk #13 succeeded at 12482 (offset 72 lines).
-Hunk #14 succeeded at 12647 (offset 72 lines).
-patching file kernel/sched/features.h
-patching file kernel/sched/idle.c
-patching file kernel/sched/rt.c
-patching file kernel/sched/sched.h
-patching file kernel/signal.c
-patching file kernel/softirq.c
-patching file kernel/time/hrtimer.c
-patching file kernel/time/tick-sched.c
-patching file kernel/time/timer.c
-patching file kernel/trace/trace.c
-patching file kernel/trace/trace_output.c
-patching file localversion-rt
-patching file net/core/dev.c
-Hunk #1 succeeded at 4709 (offset 4 lines).
-Hunk #2 succeeded at 6677 (offset 4 lines).
-Hunk #3 succeeded at 11640 (offset 4 lines).
-patching file net/core/skbuff.c
-```
-
-</details>
-
-## Attempt 2
+## Appendix - Attempt 2 - Cross-Compiling 6.12 Kernel
 
 https://github.com/by/RT-Kernel
 
