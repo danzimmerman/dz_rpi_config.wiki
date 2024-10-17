@@ -15,7 +15,7 @@ Followed the instructions exactly at https://github.com/by/RT-Kernel
 
 Transcribing here for future reference. 
 
-#### 1. Install deps
+### 1. Install deps
 
 ```
 sudo apt install git bc bison flex libssl-dev make
@@ -23,14 +23,14 @@ sudo apt install libncurses5-dev
 sudo apt install raspberrypi-kernel-headers
 ```
 
-#### 2. Clone kernel 6.12.y sources
+### 2. Clone kernel 6.12.y sources
 
 ```
 cd ~
 git clone --depth 1 --branch rpi-6.12.y https://github.com/raspberrypi/linux
 ```
 
-#### 3. Configure the kernel build
+### 3. Configure the kernel build
 
 Enter the resulting `linux` folder and make the basic config:
 
@@ -73,7 +73,7 @@ and select what we need. For a first test, I just set the kernel to fully preemp
 
 💡PPS support is probably something I want too. Also setting `HZ_1000` is useful for robot controls.
 
-#### 4. Build the kernel
+### 4. Build the kernel
 
 ```
 make prepare
@@ -83,7 +83,7 @@ sudo make -j6 modules_install # recommendation is 1.5 times the number of cores 
 
 ⏱️This only took about 45 minutes natively.
 
-#### 5. Create directories for the new kernel
+### 5. Create directories for the new kernel
 
 ```
 sudo mkdir /boot/firmware/NTP
@@ -92,7 +92,7 @@ sudo mkdir /boot/firmware/NTP/overlays-NTP
 
 ➡️ **TO-DO:** Change the naming in these instructions to reflect better what I'm doing
 
-#### 6. Modify overlays to point to the new kernel
+### 6. Modify overlays to point to the new kernel
 
 Add to `/boot/firmware/config.txt`:
 
@@ -102,13 +102,13 @@ overlay_prefix=overlays-NTP/
 kernel=/kernel_2712-NTP.img
 ```
 
-#### 7. Copy the built files into the right locations
+### 7. Copy the built files into the right locations
 
 ```
 sudo cp arch/arm64/boot/dts/broadcom/*.dtb /boot/firmware/NTP/; sudo cp arch/arm64/boot/dts/overlays/*.dtb* /boot/firmware/NTP/overlays-NTP/; sudo cp arch/arm64/boot/dts/overlays/README /boot/firmware/NTP/overlays-NTP/; sudo cp arch/arm64/boot/Image.gz /boot/firmware/kernel_2712-NTP.img
 ```
 
-#### 8. Reboot and update firmware
+### 8. Reboot and update firmware
 
 ```
 sudo reboot now
@@ -120,7 +120,7 @@ After rebooting:
 sudo SKIP_KERNEL=1 PRUNE_MODULES=1 rpi-update rpi-6.12.y
 ```
 
-#### 9. Configure RT user settings 
+### 9. Configure RT user settings 
 
 There are some config settings [here](https://github.com/UniversalRobots/Universal_Robots_Client_Library/blob/master/doc/real_time.rst#setup-user-privileges-to-use-real-time-scheduling) that may be needed to actually use the RT kernel for ROS 2, etc.
 
@@ -152,7 +152,7 @@ Edit `/etc/security/limits.conf` to include:
 @realtime hard memlock 102400
 ```
 
-#### 10. Test the installation 
+### 10. Test the installation 
 
 Finally do a `cyclictest` test:
 
