@@ -158,7 +158,7 @@ Finally do a `cyclictest` test:
 sudo cyclictest 
 ```
 
-➡️ **TO-DO:** ROS 2 benchmarks https://ros-realtime.github.io/ros2_realtime_benchmarks/benchmark_tools/cyclictest.html
+➡️ [**TO-DO:**](../issues/15) ROS 2 benchmarks https://ros-realtime.github.io/ros2_realtime_benchmarks/benchmark_tools/cyclictest.html
 
 ## Appendix - Attempt 1: Bookworm - Raspberry Pi OS Official Instructions
 
