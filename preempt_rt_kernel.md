@@ -120,7 +120,7 @@ After rebooting:
 sudo SKIP_KERNEL=1 PRUNE_MODULES=1 rpi-update rpi-6.12.y
 ```
 
-#### 9. Configure RT user settings and test the installation
+#### 9. Configure RT user settings 
 
 There are some config settings [here](https://github.com/UniversalRobots/Universal_Robots_Client_Library/blob/master/doc/real_time.rst#setup-user-privileges-to-use-real-time-scheduling) that may be needed to actually use the RT kernel for ROS 2, etc.
 
@@ -152,11 +152,23 @@ Edit `/etc/security/limits.conf` to include:
 @realtime hard memlock 102400
 ```
 
+#### 10. Test the installation 
+
 Finally do a `cyclictest` test:
 
 ```
-sudo cyclictest 
+dan@computer:~ $ sudo cyclictest -a -t -p99
+
+# /dev/cpu_dma_latency set to 0us
+policy: fifo: loadavg: 6.76 2.41 0.95 9/397 2740
+
+T: 0 ( 2714) P:99 I:1000 C:  85755 Min:      1 Act:    3 Avg:    2 Max:      15
+T: 1 ( 2715) P:99 I:1500 C:  57170 Min:      1 Act:    3 Avg:    2 Max:      12
+T: 2 ( 2716) P:99 I:2000 C:  42877 Min:      1 Act:    2 Avg:    2 Max:      11
+T: 3 ( 2717) P:99 I:2500 C:  34302 Min:      1 Act:    2 Avg:    2 Max:      13 
 ```
+
+Default unit is in microseconds, so we see single-digit $\mu$s average and <20$\mu$s maximum. This is with `stress --cpu 8` running.
 
 ➡️ [**TO-DO:**](../issues/15) ROS 2 benchmarks https://ros-realtime.github.io/ros2_realtime_benchmarks/benchmark_tools/cyclictest.html
 
