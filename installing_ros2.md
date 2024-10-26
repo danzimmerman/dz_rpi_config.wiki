@@ -1,4 +1,6 @@
-# ROS 2 Jazzy Source Install
+# Managing ROS 2 Jazzy Installed From Source
+
+## Base Installation
 
 ```
 mkdir -p ~/.local/opt/ros/jazzy_ws/src
@@ -8,6 +10,26 @@ cd ~/.local/opt/ros/jazzy_ws
 Then follow source instructions in that workspace:
 
 https://docs.ros.org/en/jazzy/Installation/Alternatives/Ubuntu-Development-Setup.html#
+
+## Obtaining and Building Further Dependencies
+
+The lack of binary packages makes `rosdep` dependency management more complex. Key packages like `ros2_control`, `ros2_controllers`, `moveit` and so on won't be available, so they also need to be built from source.
+
+There are a couple of useful commands to help discover the packages that are required. To get the names of what WOULD be APT packages, use:
+
+```
+rosdep install --from-paths src --ignore-src -r -y --simulate
+```
+
+This is useful because it clearly articulates the top-level ROS dependencies. However, these are release binary names, not the exact names of the source packages. To get those, use:
+
+```
+ rosdep keys --from-paths src --ignore-src -r -y
+```
+
+Comparing the two outputs will give a list of things that may be or probably are APT-installable (the non-ROS packages) and the actual names of packages that need to be installed from source (the ROS packages).
+
+
 
 ## 🐛Debugging
 
