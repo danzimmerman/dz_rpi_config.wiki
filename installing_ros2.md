@@ -29,7 +29,44 @@ This is useful because it clearly articulates the top-level ROS dependencies. Ho
 
 Comparing the two outputs will give a list of things that may be or probably are APT-installable (the non-ROS packages) and the actual names of packages that need to be installed from source (the ROS packages).
 
+### Chained Extras Workspace
 
+Instead of adding external deps to my `~/ros2ws` workspace or the `~/.local/opt/ros/jazzy_ws` core ROS 2 workspace, I'm going to make another for external packages that I need but I don't intend to develop:
+
+```
+mkdir -p ~/.local/opt/ros/jazzy_extras_ws/src
+```
+
+Then 
+
+```
+cd ~/.local/opt/ros/jazzy_extras_ws
+vcs import < ~/dz_rpi_config/ros2_extras.repos
+```
+### Example 
+
+The full list of packages I need for `ros2_canopen` is as follows:
+
+```
+(jazzy) dan@computer:~/ros2ws$ rosdep keys --from-paths src --ignore-src -r -y
+diagnostic_updater << https://github.com/ros/diagnostics
+git                << system
+controller_manager << https://github.com/ros-controls/ros2_control.git
+realtime_tools     << https://github.com/ros-controls/realtime_tools.git
+autoconf           << system
+python3-empy       << system
+libtool            << system
+automake           << system
+forward_command_controller << https://github.com/ros-controls/ros2_controllers.git
+ros2_control_test_assets << https://github.com/ros-controls/ros2_control.git
+controller_interface << https://github.com/ros-controls/ros2_control.git
+hardware_interface << https://github.com/ros-controls/ros2_control.git
+joint_state_broadcaster << https://github.com/ros-controls/ros2_controllers.git
+xacro                   << https://github.com/ros/xacro.git (ros2 branch)
+python3-yaml            << system
+joint_trajectory_controller << https://github.com/ros-controls/ros2_controllers.git
+boost                     << system
+```
 
 ## 🐛Debugging
 
