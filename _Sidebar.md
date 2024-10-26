@@ -6,4 +6,4 @@
 
 # ROS 2 Setup
 
-[Installing ROS 2](./installing_ros2)
+[Installing and Managing ROS 2 From Source](./installing_ros2)
