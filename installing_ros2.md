@@ -74,6 +74,62 @@ vcs import < ~/ros2ws/ws_deps.repos
 
 We need to do this AGAIN for the `jazzy_extras_ws` to pick up the transitive source dependencies (i.e. the `ros2_controllers` packages further depend on other ROS packages that we need to install from source). Run the `vcsdeps.py` script again in the `jazzy_extras_ws` and import the resulting file.
 
+```
+cd ~/.local/opt/ros/jazzy_extras_ws
+rosdep keys --from-paths src --ignore-src -r -y | xargs | ~/dz_rpi_config/scripts/vcsdeps.py
+vcs import < ws_deps.repos
+```
+
+The output `.repos` file for the `ros2_canopen` first-order dependencies above is collapsed below:
+
+<details>
+<summary><code>vcsdeps.py</code> Output</summary>
+
+```yaml
+repositories:
+  src/ackermann_msgs:
+    type: git
+    url: https://github.com/ros-drivers/ackermann_msgs.git
+    version: ros2
+  src/angles:
+    type: git
+    url: https://github.com/ros/angles.git
+    version: ros2
+  src/backward_ros:
+    type: git
+    url: https://github.com/pal-robotics/backward_ros.git
+    version: foxy-devel
+  src/control_msgs:
+    type: git
+    url: https://github.com/ros-controls/control_msgs.git
+    version: master
+  src/control_toolbox:
+    type: git
+    url: https://github.com/ros-controls/control_toolbox.git
+    version: ros2-master
+  src/cpp_polyfills:
+    type: git
+    url: https://github.com/PickNikRobotics/cpp_polyfills.git
+    version: main
+  src/filters:
+    type: git
+    url: https://github.com/ros/filters.git
+    version: ros2
+  src/generate_parameter_library:
+    type: git
+    url: https://github.com/PickNikRobotics/generate_parameter_library.git
+    version: main
+  src/kinematics_interface:
+    type: git
+    url: https://github.com/ros-controls/kinematics_interface.git
+    version: master
+  src/rsl:
+    type: git
+    url: https://github.com/PickNikRobotics/RSL.git
+    version: main
+```
+</details>
+
 After the source dependencies are all installed, we can install the system dependencies normally:
 
 ```
