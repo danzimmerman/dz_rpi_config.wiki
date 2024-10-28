@@ -83,7 +83,7 @@ vcs import < ws_deps.repos
 The output `.repos` file for the `ros2_canopen` first-order dependencies above is collapsed below:
 
 <details>
-<summary><code>vcsdeps.py</code> Output</summary>
+<summary><code>vcsdeps.py</code> Output for <code>jazzy_extras_ws</code></summary>
 
 ```yaml
 repositories:
