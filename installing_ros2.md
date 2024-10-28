@@ -23,9 +23,9 @@ We can get the names of required package dependencies with:
 rosdep keys --from-paths src --ignore-src -r -y
 ```
 
-To get the repositories for now, I've put together a script `vcsdeps.py` [here](https://github.com/danzimmerman/dz_rpi_config/blob/bookworm/scripts/vcsdeps.py) that looks up the repositories using the [rosdistro](https://github.com/ros/rosdistro) YAML files and creates a [vcstool](https://github.com/dirk-thomas/vcstool) `.repos` file that can be used to bulk-clone the needed repos.
+To get the repositories that correspond to the list of package names, I've put together a script `vcsdeps.py` [here](https://github.com/danzimmerman/dz_rpi_config/blob/bookworm/scripts/vcsdeps.py). This looks up the repositories using the [rosdistro](https://github.com/ros/rosdistro) YAML file for the appropriate `$ROS_DISTRO` and creates a [vcstool](https://github.com/dirk-thomas/vcstool) `.repos` file that can be used to bulk-clone the needed repos on the correct branches.
 
-Usage in the root of a Colcon workspace:
+`vcsdeps.py` usage in the root of a Colcon workspace:
 
 ```
 rosdep keys --from-paths src --ignore-src -r -y | xargs | ~/dz_rpi_config/scripts/vcsdeps.py
