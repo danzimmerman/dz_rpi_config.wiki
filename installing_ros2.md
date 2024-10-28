@@ -15,19 +15,47 @@ https://docs.ros.org/en/jazzy/Installation/Alternatives/Ubuntu-Development-Setup
 
 The lack of binary packages makes `rosdep` dependency management more complex. Key packages like `ros2_control`, `ros2_controllers`, `moveit` and so on won't be available, so they also need to be built from source.
 
-There are a couple of useful commands to help discover the packages that are required. To get the names of what WOULD be APT packages, use:
+Both `ros2_control` and `ros2_controllers` host many packages.
+
+We can get the names of required package dependencies with:
 
 ```
-rosdep install --from-paths src --ignore-src -r -y --simulate
+rosdep keys --from-paths src --ignore-src -r -y
 ```
 
-This is useful because it clearly articulates the top-level ROS dependencies. However, these are release binary names, not the exact names of the source packages. To get those, use:
+To get the repositories for now, I've put together a script `vcsdeps.py` [here](https://github.com/danzimmerman/dz_rpi_config/blob/bookworm/scripts/vcsdeps.py) that looks up the repositories using the [rosdistro](https://github.com/ros/rosdistro) YAML files and creates a [vcstool](https://github.com/dirk-thomas/vcstool) `.repos` file that can be used to bulk-clone the needed repos.
+
+Usage in the root of a Colcon workspace:
 
 ```
- rosdep keys --from-paths src --ignore-src -r -y
+rosdep keys --from-paths src --ignore-src -r -y | xargs | ~/dz_rpi_config/scripts/vcsdeps.py
 ```
 
-Comparing the two outputs will give a list of things that may be or probably are APT-installable (the non-ROS packages) and the actual names of packages that need to be installed from source (the ROS packages).
+The output is a `ws_deps.repos` file that contains the source dependencies:
+
+```yaml
+repositories:
+  src/diagnostics:
+    type: git
+    url: https://github.com/ros/diagnostics.git
+    version: ros2
+  src/realtime_tools:
+    type: git
+    url: https://github.com/ros-controls/realtime_tools.git
+    version: master
+  src/ros2_control:
+    type: git
+    url: https://github.com/ros-controls/ros2_control.git
+    version: master
+  src/ros2_controllers:
+    type: git
+    url: https://github.com/ros-controls/ros2_controllers.git
+    version: master
+  src/xacro:
+    type: git
+    url: https://github.com/ros/xacro.git
+    version: ros2
+```
 
 ### Chained Extras Workspace
 
@@ -37,36 +65,21 @@ Instead of adding external deps to my `~/ros2ws` workspace or the `~/.local/opt/
 mkdir -p ~/.local/opt/ros/jazzy_extras_ws/src
 ```
 
-Then 
+Then we import the `ws_deps.repos` file from the `ros2ws` workspace above:
 
 ```
 cd ~/.local/opt/ros/jazzy_extras_ws
-vcs import < ~/dz_rpi_config/ros2_extras.repos
+vcs import < ~/ros2ws/ws_deps.repos
 ```
-### Example 
 
-The full list of packages I need for `ros2_canopen` is as follows:
+We need to do this AGAIN for the `jazzy_extras_ws` to pick up the transitive source dependencies (i.e. the `ros2_controllers` packages further depend on other ROS packages that we need to install from source). Run the `vcsdeps.py` script again in the `jazzy_extras_ws` and import the resulting file.
+
+After the source dependencies are all installed, we can install the system dependencies normally:
 
 ```
-(jazzy) dan@computer:~/ros2ws$ rosdep keys --from-paths src --ignore-src -r -y
-diagnostic_updater << https://github.com/ros/diagnostics
-git                << system
-controller_manager << https://github.com/ros-controls/ros2_control.git
-realtime_tools     << https://github.com/ros-controls/realtime_tools.git
-autoconf           << system
-python3-empy       << system
-libtool            << system
-automake           << system
-forward_command_controller << https://github.com/ros-controls/ros2_controllers.git
-ros2_control_test_assets << https://github.com/ros-controls/ros2_control.git
-controller_interface << https://github.com/ros-controls/ros2_control.git
-hardware_interface << https://github.com/ros-controls/ros2_control.git
-joint_state_broadcaster << https://github.com/ros-controls/ros2_controllers.git
-xacro                   << https://github.com/ros/xacro.git (ros2 branch)
-python3-yaml            << system
-joint_trajectory_controller << https://github.com/ros-controls/ros2_controllers.git
-boost                     << system
+rosdep install --from-paths src --ignore-src -r -y
 ```
+
 
 ## 🐛Debugging
 
