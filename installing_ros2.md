@@ -136,6 +136,7 @@ After the source dependencies are all installed, we can install the system depen
 rosdep install --from-paths src --ignore-src -r -y
 ```
 
+It took about 25 minutes to build the packages listed above on a Raspberry Pi 5.
 
 ## 🐛Debugging
 
