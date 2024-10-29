@@ -8,7 +8,7 @@ For the source install in `jazzy_ws` and `jazzy_extras_ws`:
 {
     "configurations": [
         {
-            "name": "Linux",
+            "name": "ROS2",
             "includePath": [
                 "${workspaceFolder}/**",
                 "~/.local/opt/ros/jazzy_ws/install/**/include/**",
@@ -16,10 +16,10 @@ For the source install in `jazzy_ws` and `jazzy_extras_ws`:
                 "~/ros2ws/install/include/**"
             ],
             "defines": [],
-            "compilerPath": "/usr/bin/clang-14",
-            "cStandard": "c17",
-            "cppStandard": "c++14",
-            "intelliSenseMode": "linux-clang-arm64"
+            "compilerPath": "/usr/bin/gcc",
+            "cStandard": "gnu11",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "linux-gcc-arm64"
         }
     ],
     "version": 4
