@@ -7,3 +7,5 @@
 # ROS 2 Setup
 
 [Installing and Managing ROS 2 From Source](./installing_ros2)
+
+[ROS 2 VSCode Setup](./ros2_vscode)
