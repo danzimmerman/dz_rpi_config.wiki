@@ -9,3 +9,7 @@
 [Installing and Managing ROS 2 From Source](./installing_ros2)
 
 [ROS 2 VSCode Setup](./ros2_vscode)
+
+# Linux Tips
+
+[Mounting Disks in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl2-mount-disk)
