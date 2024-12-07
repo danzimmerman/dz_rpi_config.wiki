@@ -13,3 +13,5 @@
 # Linux Tips
 
 [Mounting Disks in WSL](https://learn.microsoft.com/en-us/windows/wsl/wsl2-mount-disk)
+
+[Generating SSH Keys](./generating_keys)
