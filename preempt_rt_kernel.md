@@ -8,6 +8,26 @@ See:
 
 - Cross compilation https://github.com/danzimmerman/dz_rpi_config/issues/13
 - Native compilation https://github.com/danzimmerman/dz_rpi_config/issues/14
+- Native compilation but with `rpi-update next` to install 6.12 base kernel https://github.com/danzimmerman/dz_rpi_config/issues/18
+
+## Successful Native Build With `rpi-update next`
+
+The Raspberry Pi OS team is preparing to update to the 6.12 kernel. That means a lot of the basics can be set up more easily:
+
+See https://forums.raspberrypi.com/viewtopic.php?t=379745
+
+> We are planning to move to the 6.12 kernel in the near future (perhaps a few months).
+> This is expected to be the next upstream LTS (Long Term Support) kernel.
+
+Still, you have to configure and build the kernel, including downloading the 6.12 sources, see https://lwn.net/Articles/989227/
+
+This allows you to omit this bit I guess:
+
+```
+sudo SKIP_KERNEL=1 PRUNE_MODULES=1 rpi-update rpi-6.12.y
+```
+
+Will keep an eye on this, though. Hopefully there will be a RT option or something in the future? 
 
 ## Successful Native Build
 
