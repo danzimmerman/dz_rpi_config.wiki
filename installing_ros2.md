@@ -57,6 +57,8 @@ repositories:
     version: ros2
 ```
 
+💡Note that this method only generates a `.repos` file for the ROS packages. We still need to run `rosdep` directly to install ordinary system packages that may be required.
+
 ### Chained Extras Workspace
 
 Instead of adding external deps to my `~/ros2ws` workspace or the `~/.local/opt/ros/jazzy_ws` core ROS 2 workspace, I'm going to make another for external packages that I need but I don't intend to develop:
