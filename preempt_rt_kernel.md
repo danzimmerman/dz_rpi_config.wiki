@@ -166,10 +166,10 @@ Edit `/etc/security/limits.conf` to include:
 # For RT kernel and ROS 2
 @realtime soft rtprio 99
 @realtime soft priority 99
-@realtime soft memlock 102400
+@realtime soft memlock unlimited
 @realtime hard rtprio 99
 @realtime hard priority 99
-@realtime hard memlock 102400
+@realtime hard memlock unlimited
 ```
 
 ### 10. Test the installation 
