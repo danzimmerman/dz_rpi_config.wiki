@@ -1,4 +1,4 @@
-If we have created a SD card disk image file like 
+If we have created a SD card disk image file we might want to inspect or modify it. I do this a lot with Raspberry Pi images.
 
 See https://imgur.com/gallery/mounting-raspberry-pi-disk-image-under-wsl-2-xO3UXVh
 
