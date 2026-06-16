@@ -1,3 +1,15 @@
+# Simple Binary Install
+
+Raspberry Pi is building PREEMPT_RT binaries. As of 2026-06-16 this was updated to the 6.18 kernel.
+
+See [here](https://github.com/danzimmerman/dz_rpi_config/blob/trixie/ansible/realtime_rpi_setup.yml#L7) in my Ansible config.
+
+```
+sudo apt install linux-image-rpi-v8-rt
+```
+
+There's more configuration required to use the custom kernel, but the Ansible playbook has the additional steps.
+
 # Building The `PREEMPT_RT` Realtime Kernel
 
 I tried two methods for cross-compiling, but don't quite have it right yet. I've preserved the attempts here for future reference.
